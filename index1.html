@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pariwisata Banjarnegara — Jelajahi Keindahan Lokal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary:#0f766e;
+      --muted:#A39D9D;
+      --bg:#FFFFFF;
+      --card:#ffffff;
+      --radius:12px;
+      --maxw:1100px;
+      --shadow:0 8px 24px rgba(2,6,23,0.06);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;color:#0f172a;background:var(--bg)}
+    a{color:inherit;text-decoration:none}
+
+    /* header */
+    header{position:fixed;top:0;left:0;right:0;background:white;box-shadow:0 2px 8px rgba(0,0,0,0.05);z-index:1200}
+    .nav-container{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{font-weight:700;color:var(--primary);font-size:18px}
+    nav{display:flex;gap:18px}
+    nav a{color:var(--muted);font-weight:600}
+    nav a.active{color:var(--primary)}
+    .menu-btn{display:none;cursor:pointer;gap:4px;flex-direction:column;border:0;background:transparent}
+    .menu-btn span{display:block;width:24px;height:3px;background:var(--muted);border-radius:3px}
+
+    @media(max-width:768px){
+      nav{display:none;position:absolute;right:20px;top:60px;background:white;border-radius:12px;box-shadow:var(--shadow);overflow:hidden;flex-direction:column}
+      nav.show{display:flex}
+      .menu-btn{display:flex}
+      nav a{padding:10px 14px}
+    }
+
+    /* hero */
+    .hero{margin-top:64px;background:<img src="Banjarnegara_Town_Square_(1).jpg" center/cover no-repeat;min-height:420px;display:flex;align-items:center;justify-content:center;text-align:center;color:white;position:relative;padding:28px}
+    .hero::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,0.36)}
+    .hero .content{position:relative;z-index:2;max-width:920px}
+    .hero h1{font-size:34px;margin:0 0 12px}
+    .hero p{margin:0;color:rgba(255,255,255,0.92);font-weight:300}
+
+    /* sections */
+    .wrap{max-width:var(--maxw);margin:40px auto;padding:0 20px}
+    section{margin-bottom:36px;opacity:0;transform:translateY(20px);transition:all .55s ease}
+    section.visible{opacity:1;transform:translateY(0)}
+    h2{color:var(--primary);font-size:22px;margin-bottom:14px;font-weight:700}
+
+    /* search + filters */
+    .search-row{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+    .search-row input{flex:1;padding:10px 12px;border:1px solid #e6e9ee;border-radius:10px;font-size:14px}
+    .search-row button{padding:10px 14px;background:var(--primary);color:white;border:0;border-radius:10px;font-weight:600;cursor:pointer}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .chip{padding:7px 12px;border-radius:20px;background:rgba(15,118,110,0.08);color:var(--primary);font-weight:600;cursor:pointer;user-select:none}
+    .chip.active{background:var(--primary);color:white}
+
+    #resultCount{margin-bottom:12px;color:var(--muted);font-weight:600}
+
+    /* loader */
+    .loader{display:none;text-align:center;margin:14px 0}
+    .spinner{width:28px;height:28px;border:4px solid #f3f3f3;border-top:4px solid var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* cards grid */
+    .grid{display:grid;gap:18px;grid-template-columns:repeat(3,1fr)}
+    .card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+    .card img{width:100%;height:180px;object-fit:cover}
+    .card .bd{padding:12px}
+    .card h3{margin:0 0 8px;font-size:16px}
+    .meta{color:var(--muted);font-size:13px;margin-bottom:8px}
+    .desc{color:#334155;font-size:14px;line-height:1.45}
+
+    .card:hover{transform:translateY(-6px);box-shadow:0 16px 36px rgba(2,6,23,0.12)}
+
+    @media(max-width:1024px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:640px){.grid{grid-template-columns:1fr}.hero h1{font-size:26px}.hero{min-height:260px}}
+
+    /* gallery */
+    .gallery{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+    .gallery .big{height:260px;background-size:cover;background-position:center;border-radius:12px}
+    .gallery .small{display:grid;grid-template-rows:1fr 1fr;gap:12px}
+    .gallery img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+    @media(max-width:768px){.gallery{grid-template-columns:1fr}.gallery .big{height:200px}}
+
+    /* contact/map */
+    .contact-row{display:flex;gap:18px;flex-wrap:wrap}
+    .map{flex:2;min-height:220px;border-radius:12px;overflow:hidden}
+    .map iframe{width:100%;height:100%;border:0}
+    .contact-box{flex:1;background:white;padding:14px;border-radius:12px;box-shadow:var(--shadow)}
+    .contact-box p{margin:8px 0;color:var(--muted)}
+
+    /* booking form */
+    .booking {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      margin-top: 18px;
+    }
+    .booking h3 { margin-top: 0; color: var(--primary); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .form-row.single { grid-template-columns: 1fr; }
+    input[type="text"], input[type="tel"], input[type="email"], input[type="date"], select, textarea {
+      width: 100%; padding: 10px; border: 1px solid #e6e9ee; border-radius: 8px; font-size: 14px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .btn-primary { background: var(--primary); color: white; border: 0; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+
+    /* floating WA button */
+    .wa-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #25D366;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 8px 24px rgba(2,6,23,0.2);
+      z-index: 1400;
+      cursor: pointer;
+    }
+    .wa-fab img{width:28px;height:28px}
+
+    footer{padding:20px;text-align:center;background:var(--primary);color:white;margin-top:32px;border-top-left-radius:8px;border-top-right-radius:8px}
+  </style>
+</head>
+<body>
+
+  <!-- header -->
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">Pariwisata Banjarnegara</div>
+      </div>
+
+      <nav role="navigation" aria-label="Utama">
+        <a href="#destinasi">Destinasi</a>
+        <a href="#produk">Produk</a>
+        <a href="#galeri">Galeri</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+
+      <button class="menu-btn" id="menuBtn" aria-label="Buka menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- hero -->
+  <section class="hero" aria-label="Hero">
+    <div class="content">
+      <h1>Jelajahi Keindahan Pariwisata Banjarnegara</h1>
+      <p>Gunung, telaga, air terjun, budaya, dan kuliner khas — semuanya menunggu untuk kamu kunjungi.</p>
+    </div>
+  </section>
+
+  <main class="wrap" role="main">
+    <!-- Destinasi (search + filters + cards) -->
+    <section id="destinasi" aria-labelledby="destinasiTitle">
+      <h2 id="destinasiTitle">Destinasi & Produk</h2>
+
+      <div class="search-row" role="search" aria-label="Pencarian destinasi">
+        <input id="searchInput" type="search" placeholder="Cari destinasi atau produk... (mis. Dieng, Curug Pitu)" aria-label="Cari destinasi atau produk">
+        <button id="searchBtn" aria-label="Cari">Cari</button>
+      </div>
+
+      <div class="chips" role="toolbar" aria-label="Filter kategori">
+        <div class="chip active" data-filter="all" tabindex="0">Semua</div>
+        <div class="chip" data-filter="terdekat" tabindex="0">Terdekat</div>
+        <div class="chip" data-filter="populer" tabindex="0">Populer</div>
+        <div class="chip" data-filter="open" tabindex="0">Open Now</div>
+      </div>
+
+      <div id="resultCount">Menampilkan 9 hasil</div>
+      <div class="loader" aria-hidden="true"><div class="spinner" role="status" aria-hidden="true"></div></div>
+
+      <div id="cardContainer" class="grid" aria-live="polite">
+        <!-- Cards: objek wisata Banjarnegara (gambar bebas Unsplash) -->
+        <article class="card" data-category="populer">
+          <img src="datarantinggi.jpg" alt="Dataran tinggi Dieng">
+          <div class="bd">
+            <h3>Dataran Tinggi Dieng</h3>
+            <div class="meta">Dataran tinggi • Kawah, telaga, dan sunrise—ikon wisata Banjarnegara/Wonosobo</div>
+            <p class="desc">Dataran Tinggi Dieng adalah dataran tinggi vulkanik dengan lanskap kawah aktif, telaga berwarna, dan suhu sejuk. Pengunjung biasanya datang untuk menikmati matahari terbit, melihat fenomena Kawah Sikidang, serta mengunjungi Candi-candi peninggalan Hindu. Disarankan membawa jaket tebal dan berhati-hati di area berbau belerang.</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="terdekat open">
+          <img src="curugpitu.jpg" alt="Curug Pitu">
+          <div class="bd">
+            <h3>Curug Pitu</h3>
+            <div class="meta">Air terjun • Trekking ringan • Suasana alam</div>
+            <p class="desc">Curug Pitu menawarkan tujuh tingkatan air terjun dengan pemandangan hijau yang rimbun. Jalur menuju curug relatif mudah untuk pendatang yang gemar trekking ringan. Waktu terbaik berkunjung adalah setelah musim kemarau berakhir agar debit air lebih deras dan pemandangan lebih dramatis.</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="populer">
+          <img src="serayurafting.jpg" alt="Serayu Rafting">
+          <div class="bd">
+            <h3>Serayu Rafting</h3>
+            <div class="meta">Arung jeram • Petualangan di sungai Serayu</div>
+            <p class="desc">Serayu Rafting adalah pilihan untuk pengunjung yang mencari pengalaman petualangan di sungai dengan jeram-jeram menantang. Paket biasanya mencakup peralatan, pemandu profesional, dan transportasi. Cocok untuk kelompok dan keluarga dengan kondisi fisik sedang.</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="populer">
+          <img src="kawah.jpg" alt="Kawah Sikidang">
+          <div class="bd">
+            <h3>Kawah Sikidang (Dieng)</h3>
+            <div class="meta">Fenomena geologi • Aroma belerang, spot foto</div>
+            <p class="desc">Kawah Sikidang terkenal dengan permukaannya yang bergerak — pengunjung dapat melihat gelembung-gelembung gas dan aktivitas fumarola. Area ini sangat fotogenik tetapi tolong patuhi pembatasan dan rambu keselamatan karena adanya uap belerang dan suhu tinggi di beberapa titik.</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="terdekat">
+          <img src="TelagaMerdada.jpg" alt="Telaga Merdada">
+          <div class="bd">
+            <h3>Telaga Merdada</h3>
+            <div class="meta">Telaga • Pemandangan tenang, cocok untuk picnic</div>
+            <p class="desc">Telaga Merdada menawarkan permukaan air tenang dan pemandangan pegunungan di sekitarnya. Aktivitas yang biasa dilakukan pengunjung antara lain piknik, berperahu kecil, dan foto-foto matahari terbenam. Area ini ideal untuk keluarga dan pasangan yang mencari suasana santai.</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="populer">
+          <img src="candiarjunadieng.jpg" alt="Candi Arjuna">
+          <div class="bd">
+            <h3>Candi Arjuna (Dieng)</h3>
+            <div class="meta">Candi • Situs sejarah Hindu kuno</div>
+            <p class="desc">Kompleks Candi Arjuna adalah peninggalan sejarah dari masa Hindu kuno di dataran Dieng. Bangunan batu purba ini menawarkan wawasan sejarah dan arsitektur kuno, sangat cocok untuk pengunjung yang tertarik budaya dan fotografi arsitektur.</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="terdekat populer">
+          <img src="pasar-tradisional.jpg.webp" alt="Pasar Tradisional Banjarnegara">
+          <div class="bd">
+            <h3>Pasar Tradisional Banjarnegara</h3>
+            <div class="meta">Pasar • Kuliner lokal & oleh-oleh</div>
+            <p class="desc">Pasar tradisional adalah tempat terbaik untuk mencoba kuliner lokal, membeli oleh-oleh seperti salak, dan berinteraksi dengan penduduk setempat. Datang di pagi hari untuk mendapatkan hasil bumi segar dan suasana pasar yang hidup.</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="populer">
+          <img src="salak.jpg" alt="Agrowisata Salak">
+          <div class="bd">
+            <h3>Agrowisata Salak Pondoh</h3>
+            <div class="meta">Agrowisata • Belajar panen & beli langsung</div>
+            <p class="desc">Agrowisata Salak memungkinkan pengunjung melihat kebun salak, belajar teknik panen, dan membeli salak langsung dari petani. Kegiatan edukatif cocok untuk keluarga dan siswa yang ingin memahami agrikultur lokal.</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="open">
+          <img src="dawet.jpg" alt="Dawet Ayu">
+          <div class="bd">
+            <h3>Kuliner: Dawet Ayu</h3>
+            <div class="meta">Minuman tradisional khas Banjarnegara • Kuliner wajib coba</div>
+            <p class="desc">Dawet Ayu adalah minuman tradisional yang terbuat dari cendol, santan, dan gula merah. Nikmati segelas Dawet Ayu setelah menjelajahi tempat-tempat wisata — seringkali dapat ditemukan di warung-warung lokal dan pasar tradisional.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Produk section -->
+    <section id="produk" aria-labelledby="produkTitle">
+      <h2 id="produkTitle">Produk Lokal</h2>
+      <div class="grid" id="produkGrid">
+        <article class="card" data-category="populer">
+          <img src="dawet.jpg" alt="Dawet Ayu">
+          <div class="bd">
+            <h3>Dawet Ayu</h3>
+            <div class="meta">Minuman tradisional • Favorit wisatawan</div>
+            <p class="desc">Minuman penyegar yang identik dengan Banjarnegara — cocok sebagai oleh-oleh yang mudah dikonsumsi saat perjalanan.</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="terdekat">
+          <img src="batik.jpg" alt="Batik Gumelem">
+          <div class="bd">
+            <h3>Kerajinan & Batik Gumelem</h3>
+            <div class="meta">Kerajinan • Motif lokal khas daerah</div>
+            <p class="desc">Batik dan anyaman lokal menawarkan pola-pola unik serta cocok sebagai cinderamata. Banyak bengkel kecil yang menerima pesanan custom.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- gallery -->
+    <section id="galeri" aria-labelledby="galeriTitle">
+      <h2 id="galeriTitle">Galeri Foto</h2>
+      <div class="gallery">
+        <div class="big" style="background-image:url('https://images.unsplash.com/photo-1456926631372-1d1b9a8d3b98?q=80&w=1600&auto=format&fit=crop')"></div>
+        <div class="small">
+          <img src="pengunjung.webp" alt="Pengunjung">
+          <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?q=80&w=800&auto=format&fit=crop" alt="Kuliner lokal">
+        </div>
+      </div>
+    </section>
+
+    <!-- kontak + booking + map -->
+    <section id="kontak" aria-labelledby="kontakTitle">
+      <h2 id="kontakTitle">Kontak, Lokasi & Pemesanan</h2>
+      <div class="contact-row">
+        <div class="map" aria-hidden="false">
+          <!-- Embedded map: pusat Kabupaten Banjarnegara -->
+          <iframe loading="lazy" src="https://www.google.com/maps/place/Dinas+Pariwisata+dan+Kebudayaan+Banjarnegara,+Jl.+Selamanik+No.35,+Kutabanjarnegara,+Kec.+Banjarnegara,+Kab.+Banjarnegara,+Jawa+Tengah+53418/@-7.3906855,109.6873474,15z/data=!4m6!3m5!1s0x2e7aa96cb3d1973f:0xe032680c5b139a12!8m2!3d-7.3906855!4d109.6873474!16s%2Fg%2F1pzv74bg5?utm_campaign=ml-ardl&g_ep=Eg1tbF8yMDI1MDgwNl8wIOC7DCoASAJQAQ%3D%3D"></iframe>
+        </div>
+
+        <aside class="contact-box">
+          <p><strong>Alamat:</strong><br>Dinas Pariwisata dan Kebudayaan Kabupaten Banjarnegara</p>
+          <p><strong>Jam Operasional:</strong><br>Senin–Jumat 08:00–16:00 (kontak untuk layanan tur)</p>
+          <p><strong>Kontak:</strong><br><a href="https://wa.me/6281234567890" target="_blank" rel="noopener">+62 812-3456-7890</a></p>
+          <p style="margin-top:8px;color:var(--muted)">Gambar contoh menggunakan foto bebas (Unsplash).</p>
+        </aside>
+      </div>
+
+      <!-- Booking form -->
+      <div class="booking" aria-labelledby="bookingTitle">
+        <h3 id="bookingTitle">Form Pemesanan (Contoh)</h3>
+        <p style="margin-top:0;color:var(--muted)">Isi data berikut lalu klik "Kirim via WhatsApp" untuk mengirim detail pemesanan ke nomor layanan (contoh).</p>
+
+        <div class="form-row">
+          <input id="bookName" type="text" placeholder="Nama lengkap" aria-label="Nama lengkap">
+          <input id="bookPhone" type="tel" placeholder="Nomor telepon (WhatsApp)" aria-label="Nomor telepon">
+        </div>
+
+        <div class="form-row">
+          <input id="bookEmail" type="email" placeholder="Email (opsional)" aria-label="Email">
+          <input id="bookDate" type="date" aria-label="Tanggal kunjungan">
+        </div>
+
+        <div class="form-row">
+          <select id="bookDest" aria-label="Pilih destinasi">
+            <option value="Dataran Tinggi Dieng">Dataran Tinggi Dieng</option>
+            <option value="Curug Pitu">Curug Pitu</option>
+            <option value="Serayu Rafting">Serayu Rafting</option>
+            <option value="Telaga Merdada">Telaga Merdada</option>
+            <option value="Candi Arjuna">Candi Arjuna</option>
+            <option value="Agrowisata Salak Pondoh">Agrowisata Salak Pondoh</option>
+            <option value="Kuliner Dawet Ayu">Kuliner Dawet Ayu</option>
+          </select>
+          <input id="bookGuests" type="number" min="1" value="2" aria-label="Jumlah pengunjung">
+        </div>
+
+        <div class="form-row single">
+          <textarea id="bookMsg" placeholder="Pesan / permintaan khusus (opsional)" aria-label="Pesan"></textarea>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn-primary" id="sendBookingBtn">Kirim via WhatsApp</button>
+          <button class="btn-primary" id="copyBtn" style="background:#4b5563">Salin detail</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- floating WhatsApp FAB (contoh nomor) -->
+  <a class="wa-fab" id="waFab" href="https://wa.me/6285822902866" target="_blank" aria-label="Chat via WhatsApp">
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M20.5 3.5c-1.6-1.6-3.8-2.4-6.1-2.4-2.3 0-4.5.8-6.1 2.4-3.3 3.3-3.3 8.6 0 11.9l-.7 2.7 2.7-.7c3.3 3.3 8.6 3.3 11.9 0 3.3-3.3 3.3-8.6 0-11.9zM12 18.2c-2.8 0-5.2-1.4-6.7-3.7l-.5-.9 1-.4c.8-.3 1.5-.6 2.2-.9.5-.2.9-.3 1.2-.1.3.1.5.5.6.8.1.3.1.9 0 1.2-.1.4-.5.9-.9 1.2-.4.3-.8.6-1.1.8-.3.2-.5.4-.6.6.7.9 1.9 1.5 3.3 1.5 1.8 0 3.2-1 3.7-2.5.2-.6.1-1.1-.1-1.5l.9-1.1c.2.3.3.7.4 1 .4 1.9-1 3.9-2.9 4.3-.5.1-1 .2-1.5.2z'/></svg>" alt="WA">
+  </a>
+
+  <footer>
+    © 2025 Pariwisata Banjarnegara — contoh website
+  </footer>
+
+  <script>
+    // mobile menu
+    const menuBtn = document.getElementById('menuBtn');
+    const nav = document.querySelector('nav');
+    menuBtn.addEventListener('click', ()=> nav.classList.toggle('show'));
+
+    // scroll highlight
+    const navLinks = document.querySelectorAll('nav a');
+    const sections = document.querySelectorAll('main section, .hero');
+    function onScroll() {
+      let current = '';
+      sections.forEach(sec=>{
+        const top = sec.offsetTop - 90;
+        const height = sec.offsetHeight;
+        if(pageYOffset >= top && pageYOffset < top + height) {
+          current = sec.getAttribute('id') || 'hero';
+        }
+      });
+      navLinks.forEach(a=>{
+        a.classList.remove('active');
+        const href = a.getAttribute('href').replace('#','');
+        if(href === current) a.classList.add('active');
+      });
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+
+    // reveal on scroll
+    const io = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting) e.target.classList.add('visible');
+      });
+    },{threshold:0.08});
+    document.querySelectorAll('main section').forEach(s=>io.observe(s));
+
+    // search + filters + loader + count
+    const chips = document.querySelectorAll('.chip');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const cardContainer = document.getElementById('cardContainer');
+    const cards = Array.from(cardContainer.querySelectorAll('.card'));
+    const resultCount = document.getElementById('resultCount');
+    const loader = document.querySelector('.loader');
+
+    let activeFilter = 'all';
+
+    // chip click (and keyboard enter)
+    chips.forEach(chip=>{
+      chip.addEventListener('click', ()=> setActiveChip(chip));
+      chip.addEventListener('keydown', (e)=>{ if(e.key==='Enter') setActiveChip(chip) });
+    });
+
+    function setActiveChip(chip){
+      chips.forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      activeFilter = chip.dataset.filter || 'all';
+      applyFilters();
+    }
+
+    // search
+    searchBtn.addEventListener('click', applyFilters);
+    searchInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') applyFilters(); });
+
+    // initial update
+    document.addEventListener('DOMContentLoaded', ()=> applyFilters(true));
+
+    function applyFilters(initial=false){
+      const q = (searchInput.value || '').trim().toLowerCase();
+      // show loader
+      loader.style.display = 'block';
+      cardContainer.style.opacity = '0.5';
+
+      setTimeout(()=>{
+        let visible = 0;
+        cards.forEach(card=>{
+          const title = (card.querySelector('h3')?.innerText || '').toLowerCase();
+          const text = (card.innerText || '').toLowerCase();
+          const category = (card.dataset.category || '').toLowerCase();
+          const matchQ = q === '' ? true : (title.includes(q) || text.includes(q));
+          const matchCategory = activeFilter === 'all' ? true : category.split(' ').includes(activeFilter);
+          const show = matchQ && matchCategory;
+          card.style.display = show ? '' : 'none';
+          if(show) visible++;
+        });
+
+        resultCount.textContent = `Menampilkan ${visible} hasil`;
+        loader.style.display = 'none';
+        cardContainer.style.opacity = '1';
+      }, 420);
+    }
+
+    // Booking -> open WA with message (example number)
+    const sendBookingBtn = document.getElementById('sendBookingBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const WA_NUMBER = '6285822902866'; // contoh nomor, ganti dengan nomormu
+
+    sendBookingBtn.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('bookName').value.trim();
+      const phone = document.getElementById('bookPhone').value.trim();
+      const email = document.getElementById('bookEmail').value.trim();
+      const date = document.getElementById('bookDate').value;
+      const dest = document.getElementById('bookDest').value;
+      const guests = document.getElementById('bookGuests').value || '1';
+      const msg = document.getElementById('bookMsg').value.trim();
+
+      if(!name || !phone || !date){
+        alert('Mohon isi Nama, Nomor telepon, dan Tanggal kunjungan.');
+        return;
+      }
+
+      const text =
+`Halo, saya mau pesan paket/kunjungan:
+Nama: ${name}
+WA: ${phone}
+Email: ${email || '-'}
+Tanggal kunjungan: ${date}
+Destinasi: ${dest}
+Jumlah pengunjung: ${guests}
+Catatan: ${msg || '-'}
+
+Mohon info ketersediaan dan estimasi biaya. Terima kasih.`;
+
+      const url = `https://wa.me/${WA_NUMBER}?text=` + encodeURIComponent(text);
+      window.open(url, '_blank');
+    });
+
+    // copy booking details to clipboard
+    copyBtn.addEventListener('click', ()=>{
+      const name = document.getElementById('bookName').value.trim();
+      const phone = document.getElementById('bookPhone').value.trim();
+      const email = document.getElementById('bookEmail').value.trim();
+      const date = document.getElementById('bookDate').value;
+      const dest = document.getElementById('bookDest').value;
+      const guests = document.getElementById('bookGuests').value || '1';
+      const msg = document.getElementById('bookMsg').value.trim();
+
+      const text =
+`Pemesanan:
+Nama: ${name}
+WA: ${phone}
+Email: ${email || '-'}
+Tanggal: ${date}
+Destinasi: ${dest}
+Jumlah: ${guests}
+Catatan: ${msg || '-'}`;
+
+      navigator.clipboard?.writeText(text).then(()=>{
+        alert('Detail pemesanan disalin ke clipboard.');
+      }).catch(()=>{
+        alert('Gagal menyalin otomatis — silakan salin manual:\n\n' + text);
+      });
+    });
+
+    // WA FAB click opens example chat
+    const waFab = document.getElementById('waFab');
+    waFab.addEventListener('click', (e)=>{
+      // default anchor already points to WA; allow normal behavior
+    });
+  </script>
+</body>
+</html>
